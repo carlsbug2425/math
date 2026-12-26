@@ -34,6 +34,9 @@ mark, .clue {
 
 /* 메인 */
 .intro { max-width: 40rem; margin-bottom: 56px; }
+.grades { display: flex; gap: 24px; margin-bottom: 14px; }
+.grades a { display: block; padding: 6px 0; text-decoration: none; }
+.grades a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .intro h1 { font: 700 2.75rem/1.25 var(--reading); margin-bottom: 14px; }
 .semesters { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
 .semesters h2 { font-size: 1.125rem; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
@@ -51,7 +54,7 @@ mark, .clue {
 .problems { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 14px; }
 .problems a { display: block; padding: 6px 0; text-decoration: none; }
 .problems a:hover { text-decoration: underline; text-underline-offset: 4px; }
-.problems [aria-current] { font-weight: 600; background: linear-gradient(var(--marker), var(--marker)) 0 70% / 100% 45% no-repeat; }
+.problems [aria-current], .grades [aria-current] { font-weight: 600; background: linear-gradient(var(--marker), var(--marker)) 0 70% / 100% 45% no-repeat; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 72px; align-items: start; }
 .reading { position: sticky; top: 40px; }
 .passage { font: 400 2rem/1.95 var(--reading); }

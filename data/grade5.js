@@ -3,7 +3,7 @@
 //   {3/4}  분수 (대분수는 2{1/2})
 //   no     그 보기를 골랐을 때 보여 줄 설명. no가 없는 보기가 정답입니다.
 //   misses 자주 하는 실수와 그 설명
-const UNITS = [
+const GRADE5 = [
   {
     id: "5-1-1", semester: 1, no: 1, name: "자연수의 혼합 계산", question: "사탕을 [똑같이] 나누면 몇 개씩일까?",
     problems: [
@@ -1572,4 +1572,4 @@ const UNITS = [
   },
 ];
 
-if (typeof module !== "undefined") module.exports = { UNITS };
+if (typeof module !== "undefined") module.exports = { GRADE5 };
