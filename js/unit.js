@@ -17,7 +17,7 @@ if (!unit) {
 } else {
   const title = `${unit.semester}학기 ${unit.no}단원 ${unit.name}`;
   document.getElementById("unit-title").textContent = title;
-  document.title = `${title} | 초등 ${grade}학년 문장제 수학`;
+  document.title = `${title} | 초등 ${grade}학년 수학`;
   document.getElementById("problems").innerHTML = unit.problems.map((problem, i) =>
     `<li><a href="${link(unit, i + 1)}"${i + 1 === number ? ' aria-current="page"' : ""}>${i + 1}. ${problem.title}</a></li>`).join("");
   start(unit.problems[number - 1]);
