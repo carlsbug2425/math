@@ -2,8 +2,14 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { GRADE5 } = require("../data/grade5.js");
 const { GRADE6 } = require("../data/grade6.js");
+const { LEAP5 } = require("../data/leap5.js");
 
-const UNITS = [...GRADE5, ...GRADE6];
+const UNITS = [...GRADE5, ...GRADE6, ...LEAP5];
+
+const count = (from, to, fits = () => true) => Array.from({ length: to - from + 1 }, (_, i) => from + i).filter(fits).length;
+const up = (n, unit) => Math.ceil(n / unit) * unit;
+const down = (n, unit) => Math.floor(n / unit) * unit;
+const round = (n, unit) => down(n + unit / 2, unit);
 
 // 데이터와 따로 계산한 답
 const ANSWERS = {
@@ -33,6 +39,11 @@ const ANSWERS = {
   "6-2-4": [(350 / 5) * 2, "3 : 2", (56 / 7) * 4, ((45 / 9) * 5) * ((45 / 9) * 4)],
   "6-2-5": [(50 * 314 * 4) / 100, 1860 / 31, (10 * 10 * 314) / 100, 3 * (8 * 8 - 5 * 5), 50 * 2 + 40 * 3],
   "6-2-6": [5 * 2 * 3 * 12, 6 * 2, 14, 10 * 2 + 6 * 2],
+  "5-leap-1": [count(1, 99, (n) => n >= 5 && n <= 12), count(1, 99, (n) => n > 5 && n < 12), count(1, 99, (n) => n >= 10 && n < 20)],
+  "5-leap-2": [250 + 349, count(1, 999, (n) => down(n, 100) === 300), count(1, 999, (n) => up(n, 100) === 300)],
+  "5-leap-3": [count(100, 999, (n) => round(n, 100) === 500 && down(n, 100) === 400), count(1000, 9999, (n) => round(n, 1000) === 3000 && up(n, 1000) === 4000)],
+  "5-leap-4": [99 - 20 + 1, 99 - 20 - 1],
+  "5-leap-5": [count(1, 20, (n) => n % 2 === 0), count(10, 99, (n) => n % 3 === 0), count(100, 999, (n) => n % 5 === 0)],
 };
 
 test("모든 단원에 정해진 수의 문제가 있다", () => {

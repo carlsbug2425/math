@@ -41,6 +41,8 @@ mark, .clue {
 .semesters { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
 .semesters h2 { font-size: 1.125rem; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
 .semesters a { display: block; padding: 20px 0 22px; border-bottom: 1px solid var(--line); text-decoration: none; }
+.leap { grid-column: 1 / -1; }
+.leap ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 64px; }
 .unit-name { display: block; color: var(--ink-soft); font-size: 1rem; }
 .question { display: block; font: 700 1.5rem/1.5 var(--reading); }
 .semesters a:hover .question { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
@@ -116,6 +118,7 @@ form .primary, form #reveal { margin: 16px 6px 0 0; }
   .intro { margin-bottom: 40px; }
   .intro h1 { font-size: 2rem; }
   .semesters { grid-template-columns: 1fr; gap: 48px; }
+  .leap ol { grid-template-columns: 1fr; }
   .question { font-size: 1.3125rem; }
   .unit-head { margin-bottom: 24px; }
   .workspace { grid-template-columns: 1fr; gap: 40px; }
