@@ -10,6 +10,18 @@ const count = (from, to, fits = () => true) => Array.from({ length: to - from + 
 const up = (n, unit) => Math.ceil(n / unit) * unit;
 const down = (n, unit) => Math.floor(n / unit) * unit;
 const round = (n, unit) => down(n + unit / 2, unit);
+const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+const divisors = (n) => range(1, n).filter((d) => n % d === 0);
+const arrange = (cards, size) => (size ? [...cards].flatMap((card, i) => arrange(cards.slice(0, i) + cards.slice(i + 1), size - 1).map((rest) => card + rest)) : [""]);
+const only = (list) => { assert.equal(list.length, 1, `답이 하나여야 한다: ${list}`); return list; };
+// 식의 _마다 네 기호를 모두 넣어 { 기호, 값 }을 구한다.
+const fill = (text, used = []) => (text.includes("_")
+  ? ["+", "-", "*", "/"].flatMap((sign) => fill(text.replace("_", sign), [...used, sign]))
+  : [{ used: used.map((sign) => ({ "+": "+", "-": "−", "*": "×", "/": "÷" })[sign]).join(", "), value: Function(`return ${text}`)() }]);
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+const signs = (text, value) => fill(text).filter((f) => near(f.value, value)).map((f) => f.used);
+const balance = (left, right) => fill(left).flatMap((l) => fill(right).filter((r) => near(l.value, r.value)).map((r) => `왼쪽 ${l.used} / 오른쪽 ${r.used}`));
 
 // 데이터와 따로 계산한 답
 const ANSWERS = {
@@ -39,11 +51,73 @@ const ANSWERS = {
   "6-2-4": [(350 / 5) * 2, "3 : 2", (56 / 7) * 4, ((45 / 9) * 5) * ((45 / 9) * 4)],
   "6-2-5": [(50 * 314 * 4) / 100, 1860 / 31, (10 * 10 * 314) / 100, 3 * (8 * 8 - 5 * 5), 50 * 2 + 40 * 3],
   "6-2-6": [5 * 2 * 3 * 12, 6 * 2, 14, 10 * 2 + 6 * 2],
-  "5-leap-1": [count(1, 99, (n) => n >= 5 && n <= 12), count(1, 99, (n) => n > 5 && n < 12), count(1, 99, (n) => n >= 10 && n < 20)],
-  "5-leap-2": [250 + 349, count(1, 999, (n) => down(n, 100) === 300), count(1, 999, (n) => up(n, 100) === 300)],
-  "5-leap-3": [count(100, 999, (n) => round(n, 100) === 500 && down(n, 100) === 400), count(1000, 9999, (n) => round(n, 1000) === 3000 && up(n, 1000) === 4000)],
-  "5-leap-4": [99 - 20 + 1, 99 - 20 - 1],
-  "5-leap-5": [count(1, 20, (n) => n % 2 === 0), count(10, 99, (n) => n % 3 === 0), count(100, 999, (n) => n % 5 === 0)],
+  "5-leap-1": [
+    ...[["12345678", (a, b) => a - b], ["3467", (a, b) => a + b]].map(([cards, join]) => {
+      const products = arrange(cards, 4).map(([a, b, c, d]) => `${a}${b}` * `${c}${d}`);
+      return join(Math.max(...products), Math.min(...products));
+    }),
+    ...["4025", "1234567"].map((cards) => Math.max(...arrange(cards, 4).filter(([a]) => a !== "0").map(([a, b, c, d]) => `${a}${b}${c}` * d))),
+    [79, 15], // 2와 2/3 + 2와 3/5
+    ...[arrange("23589", 4).map(([a, b, c, d]) => Number(`${a}${b}`) + Number(`${c}${d}`))].map((sums) => Math.max(...sums) - Math.min(...sums)),
+    arrange("1358", 4).filter((n) => n.at(-1) % 2 === 1).length,
+    arrange("12369", 3).filter((n) => n.at(-1) % 2 === 0).length,
+  ],
+  "5-leap-2": [
+    count(1, 99, (n) => n >= 5 && n <= 12), count(1, 99, (n) => n > 5 && n < 12), count(1, 99, (n) => n >= 10 && n < 20),
+    250 + 349, count(1, 999, (n) => down(n, 100) === 300), count(1, 999, (n) => up(n, 100) === 300),
+    count(1, 9999, (n) => round(n, 100) === 3400),
+    count(100, 999, (n) => round(n, 100) === 500 && down(n, 100) === 400), count(1000, 9999, (n) => round(n, 1000) === 3000 && up(n, 1000) === 4000),
+    count(1, 9999, (n) => round(n, 100) === 800 && up(n, 10) === 800),
+    99 - 20 + 1, 99 - 20 - 1,
+    count(1, 20, (n) => n % 2 === 0), count(10, 99, (n) => n % 3 === 0), count(100, 999, (n) => n % 5 === 0),
+  ],
+  "5-leap-3": [
+    divisors(48).length, divisors(84).at(-3), sum(divisors(45)), divisors(120).filter((n) => n < 10).length, divisors(60).filter((n) => n >= 12).length,
+    sum(divisors(54).filter((n) => 72 % n === 0 && n % 2 === 0)), divisors(30).filter((n) => divisors(n).length === 4).length,
+    range(1, 999).map((n) => divisors(26).filter((d) => n % d === 0)).find((common) => common.length === 4).at(-1),
+    count(10, 99, (n) => divisors(81).filter((d) => n % d === 0).length === 3),
+  ],
+  "5-leap-4": [
+    range(10, 99).filter((n) => n % 4 === 3 && n % 9 === 8).at(-1),
+    range(1, 999).filter((n) => n % 7 === 2 && n % 10 === 5).sort((a, b) => Math.abs(a - 200) - Math.abs(b - 200))[0],
+    range(100, 999).find((n) => n % 4 === 1 && n % 6 === 3 && n % 7 === 4),
+    ...[range(1, 999).find((n) => n % 18 === 0 && n % 30 === 0)].map((n) => n / 18 + n / 30),
+    (24 * 5) / 3,
+    count(100, 999, (n) => n % 12 === 0 && n % 20 === 0), count(151, 899, (n) => n % 15 === 0 && n % 50 === 0),
+    range(10, 99).filter((n) => (n * 8) % 12 === 0 && (n * 8) % 20 === 0).at(-1),
+    ...[range(100, 999).filter((n) => n % 4 === 0 && n % 13 === 0)].map((list) => list[0] + list.at(-1)),
+  ],
+  "5-leap-5": [
+    range(0, 9).filter((n) => `61${n}48` % 3 === 0).at(-1),
+    ...only(range(0, 9).filter((n) => `3${n}58` % 9 === 0)),
+    `나눌 수 ${4682573 % 2 ? "없" : "있"}어요. 일의 자리 숫자 3이 홀수이기 때문이에요.`,
+    `나눌 수 ${593416 % 8 ? "없" : "있"}어요. 끝의 세 자리 수 416이 8의 배수이기 때문이에요.`,
+    ...only(range(0, 9).filter((n) => `743${n}` % 6 === 0)),
+    ...[range(0, 9).map((n) => Number(`371${n}6`)).filter((n) => n % 4 === 0)].map((list) => list.at(-1) - list[0]),
+    sum(range(1, 9).filter((a) => range(0, 9).some((b) => `${a}214${b}` % 24 === 0))),
+    sum(range(1, 9).filter((a) => range(0, 9).some((b) => `${a}36${b}` % 36 === 0))),
+  ],
+  "5-leap-6": [
+    ...only(signs("3+4+5+6_7_2", 52)), ...only(signs("2*3_4+5_6+7_8", 96)),
+    "예린",
+    ...only(balance("84_(1/3)_4", "2_9_6")), ...only(balance("20_8_3", "(1/4)_36_6")),
+    (9 - 3) * 9, [6, 5], // (8 + 4) ÷ (1 + 2 + 3 + 4)
+    "나은", "다온",
+  ],
+  "5-leap-7": [
+    count(1, 99, (n) => n * 3 * 5 * 6 < 8 * 5 * 18), range(1, 99).filter((n) => n * 4 * 15 < 34 * 20).at(-1), count(1, 99, (n) => n * 2 * 6 < 19 * 8),
+    sum(range(1, 99).filter((n) => n * 3 > 9 && n * 12 < 10 * 9)),
+    [sum(range(1, 15).filter((n) => n * 4 > 15 && n * 3 < 30 && n % 3 && n % 5)), 15],
+    count(1, 99, (n) => 6 * 8 > 3 * n && 6 * 7 < 5 * n), range(1, 99).filter((n) => 12 * 11 > 4 * n && 12 * 7 < 6 * n).at(-1),
+    [7 * 3 - 4, 12 * 3 + 5], (12 * 4) / 3 + (5 * 4 - 7),
+  ],
+  "5-leap-8": [
+    (7 + sum(range(1, 24))) % 25, (16 * 27 * 35 + 4815 + 250) % 24, sum(range(40, 50).map((n) => (n * n) % 3)),
+    ...only(range(1, 99).filter((n) => Math.floor((n * 24 + 34) / 12) === (n * 24 + 34) % 12)),
+    count(1, 9999, (n) => Math.floor(n / 28) === n % 28),
+    (14 * 15) / 21, (24 * 10) / 15,
+    Number((4n * 10n ** 80n) / 15n % 10n), Number((3n * 10n ** 301n * 2n + 11n) / 22n % 10n),
+  ],
 };
 
 test("모든 단원에 정해진 수의 문제가 있다", () => {

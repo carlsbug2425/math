@@ -15,7 +15,7 @@ if (!unit) {
   document.getElementById("unit-title").textContent = "단원을 찾을 수 없어요";
   workspace.innerHTML = `<p>위의 ‘${home.textContent}’에서 다시 골라 주세요.</p>`;
 } else {
-  const title = unit.related ? `도약 ${unit.no}. ${unit.name} (${unit.related})` : `${unit.semester}학기 ${unit.no}단원 ${unit.name}`;
+  const title = unit.related ? `도약 주제 ${unit.no}. ${unit.name} (${unit.related})` : `${unit.semester}학기 ${unit.no}단원 ${unit.name}`;
   document.getElementById("unit-title").textContent = title;
   document.title = `${title} | 초등 ${grade}학년 수학`;
   document.getElementById("problems").innerHTML = unit.problems.map((problem, i) =>
@@ -31,7 +31,7 @@ function start(problem) {
   step = 0;
   misses = 0;
   notes = [];
-  const passage = problem.passage.replace(/\[(.+?)\]|\{\d+\/\d+\}/g, (match, text) => (text
+  const passage = problem.passage.replace(/\[(.+?)\]|\{.+?\}/g, (match, text) => (text
     ? `<button type="button" class="clue" data-clue="${text}" aria-pressed="false">${format(text)}</button>`
     : format(match)));
   workspace.innerHTML = `
@@ -158,7 +158,7 @@ function ending(problem) {
   const nextUnit = UNITS[UNITS.indexOf(unit) + 1];
   let forward = `<a class="primary" href="${home.href}">전체 단원 보기</a>`;
   if (number < unit.problems.length) forward = `<a class="primary" href="${link(unit, number + 1)}">다음 문제 풀기</a>`;
-  else if (nextUnit) forward = `<a class="primary" href="${link(nextUnit, 1)}">${nextUnit.related ? "다음 도약 문제 풀기" : "다음 단원 풀기"}</a>`;
+  else if (nextUnit) forward = `<a class="primary" href="${link(nextUnit, 1)}">${nextUnit.related ? "다음 주제 풀기" : "다음 단원 풀기"}</a>`;
   return `<li class="ending"><h2 tabindex="-1">풀이 다시 보기</h2>
     ${problem.solution.map((line) => `<p>${format(line)}</p>`).join("")}
     <p class="actions">${forward}

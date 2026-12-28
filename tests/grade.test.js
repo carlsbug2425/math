@@ -78,3 +78,11 @@ test("분수: 기약분수를 물으면 약분하지 않은 답은 오답이다"
 test("숫자: 단위가 없는 답도 읽는다", () => {
   assert.equal(gradeNumber({ value: 14, unit: "", hint: "힌트", misses: [] }, "14").status, "right");
 });
+
+test("분수: 기약분수를 물었을 때 약분된 가분수는 정답이다", () => {
+  const answer = { value: [6, 5], unit: "", reduced: true, hint: "", misses: [] };
+  assert.equal(gradeFraction(answer, "", "6", "5").status, "right");
+  assert.equal(gradeFraction(answer, "1", "1", "5").status, "right");
+  assert.equal(gradeFraction(answer, "", "12", "10").status, "wrong");
+  assert.equal(gradeFraction(answer, "1", "2", "10").status, "wrong");
+});

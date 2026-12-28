@@ -40,7 +40,7 @@ function gradeFraction(answer, wholeText, topText, bottomText) {
   const [vn, vd] = answer.value;
   const fullWhole = Math.floor(vn / vd), fullTop = vn % vd;
   if (result.status === "right" && (n !== fullTop || d !== vd)) {
-    if (answer.reduced) return { status: "wrong", message: "크기는 맞지만 더 약분할 수 있어요. 기약분수로 써 보세요." };
+    if (answer.reduced && d !== vd) return { status: "wrong", message: "크기는 맞지만 더 약분할 수 있어요. 기약분수로 써 보세요." };
     result.message = `크기가 같은 답이에요. (${fullWhole ? `약분한 대분수: ${fullWhole}` : "약분한 분수: "}{${fullTop}/${vd}}${answer.unit})`;
   }
   return result;
