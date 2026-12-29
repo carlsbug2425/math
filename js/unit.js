@@ -17,10 +17,37 @@ if (!unit) {
 } else {
   const title = unit.related ? `도약 주제 ${unit.no}. ${unit.name} (${unit.related})` : `${unit.semester}학기 ${unit.no}단원 ${unit.name}`;
   document.getElementById("unit-title").textContent = title;
-  document.title = `${title} | 초등 ${grade}학년 수학`;
-  document.getElementById("problems").innerHTML = unit.problems.map((problem, i) =>
-    `<li><a href="${link(unit, i + 1)}"${i + 1 === number ? ' aria-current="page"' : ""}>${i + 1}. ${problem.title}</a></li>`).join("");
+  document.title = `${title} | 초등 ${grade}학년 수학 | 수학 톺아보기`;
+  listProblems();
   start(unit.problems[number - 1]);
+}
+
+function listProblems() {
+  document.getElementById("problems").innerHTML = unit.problems.map((problem, i) =>
+    `<li><a href="${link(unit, i + 1)}"${i + 1 === number ? ' aria-current="page"' : ""}>${i + 1}. ${problem.title}${
+      load(problem).length === STEPS.length ? ' <span role="img" aria-label="다 풀었어요">✓</span>' : ""}</a></li>`).join("");
+}
+
+// 통과한 단계의 기록을 이 브라우저에 저장합니다. 문제를 더 넣어도 밀리지 않게 번호 대신 제목으로 찾습니다.
+// 저장 공간을 막아 둔 브라우저에서는 저장하지 않고 그대로 풉니다.
+function key(problem) {
+  return `math:${unit.id}/${problem.title}`;
+}
+
+function load(problem) {
+  try {
+    return JSON.parse(localStorage.getItem(key(problem))) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+function save(problem) {
+  try {
+    if (notes.length) localStorage.setItem(key(problem), JSON.stringify(notes));
+    else localStorage.removeItem(key(problem));
+  } catch {}
+  listProblems();
 }
 
 function link({ id }, p) {
@@ -28,9 +55,9 @@ function link({ id }, p) {
 }
 
 function start(problem) {
-  step = 0;
+  notes = load(problem);
+  step = notes.length;
   misses = 0;
-  notes = [];
   const passage = problem.passage.replace(/\[(.+?)\]|\{.+?\}/g, (match, text) => (text
     ? `<button type="button" class="clue" data-clue="${text}" aria-pressed="false">${format(text)}</button>`
     : format(match)));
@@ -43,6 +70,7 @@ function start(problem) {
   clues().forEach((clue) => {
     clue.onclick = () => mark(clue, clue.getAttribute("aria-pressed") !== "true");
   });
+  if (step > 1) markAnswers(problem);
   render(problem);
 }
 
@@ -52,6 +80,10 @@ function clues() {
 
 function mark(clue, on) {
   clue.setAttribute("aria-pressed", on);
+}
+
+function markAnswers(problem) {
+  clues().forEach((clue) => mark(clue, problem.clues.includes(clue.dataset.clue)));
 }
 
 function render(problem) {
@@ -91,6 +123,8 @@ function render(problem) {
     document.getElementById("reveal").onclick = () => next(problem, "정답을 확인했어요.");
   } else {
     document.getElementById("restart").onclick = () => {
+      notes = [];
+      save(problem);
       start(problem);
       focusStep();
     };
@@ -113,7 +147,7 @@ function check(problem, form) {
     },
   ];
   const { status, message } = graders[step]();
-  if (status === "right") return next(problem, `맞았어요! ${message}`);
+  if (status === "right") return next(problem, `맞았어요! ${message}${step === 3 ? `<br>내가 쓴 답: ${written(answer, index, field)}` : ""}`);
 
   if (status === "wrong") misses += 1;
   const feedback = form.querySelector(".feedback");
@@ -122,9 +156,17 @@ function check(problem, form) {
   document.getElementById("reveal").hidden = misses < 2;
 }
 
+function written(answer, index, field) {
+  if (answer.choices) return answer.choices[index].text;
+  if (!Array.isArray(answer.value)) return tidy(field("answer")).match(/^[\d.,]+/)[0] + answer.unit;
+  const [whole, top, bottom] = ["whole", "top", "bottom"].map((id) => tidy(field(id)));
+  return `${whole}${top ? `{${top}/${bottom}}` : ""}${answer.unit}`;
+}
+
 function next(problem, note) {
-  if (step === 1) clues().forEach((clue) => mark(clue, problem.clues.includes(clue.dataset.clue)));
+  if (step === 1) markAnswers(problem);
   notes[step] = note;
+  save(problem);
   step += 1;
   misses = 0;
   render(problem);

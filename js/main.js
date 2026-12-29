@@ -1,6 +1,7 @@
 const grade = new URLSearchParams(location.search).get("grade") === "6" ? 6 : 5;
 const UNITS = grade === 6 ? GRADE6 : [...GRADE5, ...LEAP5];
-document.title = document.getElementById("title").textContent = `초등 ${grade}학년 수학`;
+document.getElementById("title").textContent = `초등 ${grade}학년 수학`;
+document.title = `초등 ${grade}학년 수학 | 수학 톺아보기`;
 document.querySelector(`.grades a[href$="grade=${grade}"]`).setAttribute("aria-current", "page");
 document.getElementById("leap").hidden = grade === 6;
 

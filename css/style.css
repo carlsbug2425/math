@@ -34,10 +34,12 @@ mark, .clue {
 
 /* 메인 */
 .intro { max-width: 40rem; margin-bottom: 56px; }
-.grades { display: flex; gap: 24px; margin-bottom: 14px; }
+.grades { display: flex; gap: 24px; margin: 36px 0 10px; }
 .grades a { display: block; padding: 6px 0; text-decoration: none; }
 .grades a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .intro h1 { font: 700 2.75rem/1.25 var(--reading); margin-bottom: 14px; }
+.intro h2 { font: 700 1.75rem/1.35 var(--reading); margin-bottom: 6px; }
+.intro p { text-wrap: balance; }
 .semesters { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; }
 .semesters h2 { font-size: 1.125rem; font-weight: 600; padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
 .semesters a { display: block; padding: 20px 0 22px; border-bottom: 1px solid var(--line); text-decoration: none; }

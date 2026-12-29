@@ -120,6 +120,13 @@ const ANSWERS = {
   ],
 };
 
+test("한 단원에 제목이 같은 문제가 없다 (풀이 기록을 제목으로 저장한다)", () => {
+  for (const unit of UNITS) {
+    const titles = unit.problems.map((problem) => problem.title);
+    assert.equal(new Set(titles).size, titles.length, unit.id);
+  }
+});
+
 test("모든 단원에 정해진 수의 문제가 있다", () => {
   assert.deepEqual(UNITS.map((u) => [u.id, u.problems.length]), Object.entries(ANSWERS).map(([id, list]) => [id, list.length]));
 });
