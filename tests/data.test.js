@@ -23,6 +23,16 @@ const near = (a, b) => Math.abs(a - b) < 1e-9;
 const signs = (text, value) => fill(text).filter((f) => near(f.value, value)).map((f) => f.used);
 const balance = (left, right) => fill(left).flatMap((l) => fill(right).filter((r) => near(l.value, r.value)).map((r) => `왼쪽 ${l.used} / 오른쪽 ${r.used}`));
 
+// 글자로 가린 식에 맞는지 본다. 같은 글자는 같은 숫자, 다른 글자는 다른 숫자여야 한다.
+const hidden = (pattern, text) => {
+  const digit = {};
+  return pattern.length === text.length
+    && [...pattern].every((c, i) => (/[\d. ]/.test(c) ? c === text[i] : (digit[c] ??= text[i]) === text[i]))
+    && new Set(Object.values(digit)).size === Object.keys(digit).length;
+};
+const pairs = (left, right, pattern) => left.flatMap((a) => right.filter((b) => hidden(pattern, `${a} ${b} ${a + b}`)).map((b) => [a, b]));
+const digits = (n) => sum([...String(n)].map(Number));
+
 // 데이터와 따로 계산한 답
 const ANSWERS = {
   "5-1-1": [(12 * 5 - 8) / 4, 5000 - (900 * 3 + 1500), (12 * 4) / 6 - 3, 1500 / 5 + (1200 / 3) * 2],
@@ -117,6 +127,20 @@ const ANSWERS = {
     count(1, 9999, (n) => Math.floor(n / 28) === n % 28),
     (14 * 15) / 21, (24 * 10) / 15,
     Number((4n * 10n ** 80n) / 15n % 10n), Number((3n * 10n ** 301n * 2n + 11n) / 22n % 10n),
+  ],
+  "5-leap-9": [
+    Number(String(only(range(1000, 9999).filter((n) => hidden("가나가다 다라가라나", `${n} ${n * 2}`)))[0])[0]),
+    ...only(range(10000, 99999).filter((n) => hidden("㉠㉡㉢㉣㉣ ㉢㉢㉤㉤㉣㉣", `${n} ${n * 2}`))),
+    ...only(pairs(range(4000, 4999), range(500, 599), "4B3D 5C8 A475")).map(([a, b]) => Number(String(a + b)[0]) + Number(String(a)[1])),
+    ...only(pairs(range(7000, 7999).filter((n) => /7.$/.test(n)), range(3000, 3999), "7A7A 3D7C BBBAA")).map(([a, b]) => Number(String(a)[1]) + Number(String(b)[1])),
+    ...only(range(100, 999).filter((n) => hidden("가3나 다다다5", `${n} ${n * 7}`))).map((n) => digits(n) - 3 + Number(String(n * 7)[0])),
+    ...only(range(1000, 9999).filter((n) => !String(n).includes("0") && hidden("가나다라 라8라56", `${n} ${n * 9}`))).map(digits),
+    ...only(range(40, 49).filter((q) => /^.8.$/.test(q * 13) && /^..$/.test(q * 13 - 520))).map((q) => (q * 13) / 10),
+    ...only(range(30, 39).flatMap((d) => range(100, 999).filter((q) => {
+      const [a, b, c] = [...String(q)].map(Number);
+      const first = Math.floor((d * q) / 10) - a * d * 10;
+      return hidden("3라 가나다 마바사바 36 16사 1나나 바마바 바마바", [d, q, d * q, a * d, first, b * d, (first - b * d) * 10 + (d * q) % 10, c * d].join(" "));
+    }))).map((q) => q / 10),
   ],
 };
 
