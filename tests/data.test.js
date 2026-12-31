@@ -129,18 +129,14 @@ const ANSWERS = {
     Number((4n * 10n ** 80n) / 15n % 10n), Number((3n * 10n ** 301n * 2n + 11n) / 22n % 10n),
   ],
   "5-leap-9": [
-    Number(String(only(range(1000, 9999).filter((n) => hidden("가나가다 다라가라나", `${n} ${n * 2}`)))[0])[0]),
-    ...only(range(10000, 99999).filter((n) => hidden("㉠㉡㉢㉣㉣ ㉢㉢㉤㉤㉣㉣", `${n} ${n * 2}`))),
-    ...only(pairs(range(4000, 4999), range(500, 599), "4B3D 5C8 A475")).map(([a, b]) => Number(String(a + b)[0]) + Number(String(a)[1])),
-    ...only(pairs(range(7000, 7999).filter((n) => /7.$/.test(n)), range(3000, 3999), "7A7A 3D7C BBBAA")).map(([a, b]) => Number(String(a)[1]) + Number(String(b)[1])),
-    ...only(range(100, 999).filter((n) => hidden("가3나 다다다5", `${n} ${n * 7}`))).map((n) => digits(n) - 3 + Number(String(n * 7)[0])),
-    ...only(range(1000, 9999).filter((n) => !String(n).includes("0") && hidden("가나다라 라8라56", `${n} ${n * 9}`))).map(digits),
-    ...only(range(40, 49).filter((q) => /^.8.$/.test(q * 13) && /^..$/.test(q * 13 - 520))).map((q) => (q * 13) / 10),
-    ...only(range(30, 39).flatMap((d) => range(100, 999).filter((q) => {
-      const [a, b, c] = [...String(q)].map(Number);
-      const first = Math.floor((d * q) / 10) - a * d * 10;
-      return hidden("3라 가나다 마바사바 36 16사 1나나 바마바 바마바", [d, q, d * q, a * d, first, b * d, (first - b * d) * 10 + (d * q) % 10, c * d].join(" "));
-    }))).map((q) => q / 10),
+    ...only(pairs(range(10, 99), range(20, 29), "가8 2나 75")).map(([a, b]) => Math.floor(a / 10) + (b % 10)),
+    ...only(pairs(range(100, 199), [385], "1B7 385 A5C")).map(([b]) => digits(b + 385) - 5 + digits(b) - 8),
+    ...only(pairs(range(70, 79), range(10, 99), "7A A9 1B5")).map(([a, b]) => (a % 10) + Math.floor((a + b - 100) / 10)),
+    ...only(range(100, 999).filter((n) => hidden("㉠5㉡ 7㉢6", `${n} ${n * 2}`))),
+    ...only(range(20, 29).filter((n) => hidden("2가 나2", `${n} ${n * 4}`))).map((n) => (n % 10) + Math.floor((n * 4) / 10)),
+    ...only(range(10, 99).filter((n) => hidden("가7 1나나", `${n} ${n * 3}`))).map((n) => n / 10),
+    ...only(range(10, 19).filter((n) => /^.4$/.test(n * 6))).map((n) => n * 6),
+    ...only(range(20, 29).filter((n) => hidden("2가 가나다", `${n} ${n * 6}`))).map((n) => n * 6),
   ],
 };
 
