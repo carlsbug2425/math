@@ -33,6 +33,44 @@ const hidden = (pattern, text) => {
 const pairs = (left, right, pattern) => left.flatMap((a) => right.filter((b) => hidden(pattern, `${a} ${b} ${a + b}`)).map((b) => [a, b]));
 const digits = (n) => sum([...String(n)].map(Number));
 
+// 선분 [x1, y1, x2, y2]로 된 그림에서 평행한 두 쌍의 선분으로 둘러싸인 평행사변형을 센다.
+const parallelograms = (lines) => {
+  const choose = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b]));
+  const cross = (a, b) => (a[2] - a[0]) * (b[3] - b[1]) - (a[3] - a[1]) * (b[2] - b[0]);
+  const meet = (a, b) => {
+    const gap = [a[0], a[1], b[0], b[1]];
+    const [s, t] = [cross(gap, b) / cross(a, b), cross(gap, a) / cross(a, b)];
+    return [s, t].every((v) => v >= -1e-9 && v <= 1 + 1e-9);
+  };
+  const parallel = choose(lines).filter(([a, b]) => near(cross(a, b), 0));
+  return choose(parallel).filter(([p, q]) => !near(cross(p[0], q[0]), 0) && p.every((a) => q.every((b) => meet(a, b)))).length;
+};
+const frame = (width) => [[0, 0, width, 0], [0, 1, width, 1], [0, 0, 0, 1], [width, 0, width, 1]];
+
+// 칸 [x, y]로 된 모양을 다룬다.
+const row = (y, from, to) => range(from, to).map((x) => [x, y]);
+const place = (cells) => {
+  const [left, top] = [0, 1].map((k) => Math.min(...cells.map((c) => c[k])));
+  return cells.map(([x, y]) => `${x - left},${y - top}`).sort().join(" ");
+};
+const poses = (cells) => [cells, cells.map(([x, y]) => [-x, y])].flatMap((c) => range(0, 3).map((n) => range(1, n).reduce((now) => now.map(([x, y]) => [-y, x]), c)));
+const linked = (cells) => {
+  const seen = [cells[0]];
+  for (const [x, y] of seen) seen.push(...cells.filter((c) => !seen.includes(c) && Math.abs(c[0] - x) + Math.abs(c[1] - y) === 1));
+  return seen.length === cells.length;
+};
+// 첫 칸이 있는 쪽을 기준으로 세어 같은 방법을 두 번 세지 않는다.
+const halves = (cells) => range(0, 2 ** (cells.length - 1) - 1).map((n) => cells.map((_, i) => i === 0 || ((n >> (i - 1)) & 1) === 1))
+  .map((mine) => [cells.filter((_, i) => mine[i]), cells.filter((_, i) => !mine[i])])
+  .filter(([a, b]) => a.length === b.length && linked(a) && linked(b) && poses(a).some((c) => place(c) === place(b))).length;
+const tiles = (cells, piece) => cells.length === 0 || poses(piece).some((pose) => pose.some(([px, py]) => {
+  const put = pose.map(([x, y]) => `${x - px + cells[0][0]},${y - py + cells[0][1]}`);
+  const rest = cells.filter((c) => !put.includes(String(c)));
+  return cells.length - rest.length === piece.length && tiles(rest, piece);
+}));
+// 한 변이 4인 정사각형을 자른 선을 반 바퀴 돌려도 그대로이면 두 조각이 합동이다.
+const turned = (cut) => String(cut) === String(cut.map(([x, y]) => [4 - x, 4 - y]).reverse());
+
 // 데이터와 따로 계산한 답
 const ANSWERS = {
   "5-1-1": [(12 * 5 - 8) / 4, 5000 - (900 * 3 + 1500), (12 * 4) / 6 - 3, 1500 / 5 + (1200 / 3) * 2],
@@ -136,6 +174,18 @@ const ANSWERS = {
     ...only(range(10, 99).filter((n) => hidden("가7 1나나", `${n} ${n * 3}`))).map((n) => n / 10),
     ...only(range(10, 19).filter((n) => /^.4$/.test(n * 6))).map((n) => n * 6),
     ...only(range(20, 29).filter((n) => hidden("2가 가나다", `${n} ${n * 6}`))).map((n) => n * 6),
+  ],
+  "5-leap-10": [
+    parallelograms([...frame(5), ...range(1, 4).map((x) => [x, 0, x, 1])]),
+    parallelograms([...frame(38), ...range(0, 3).map((i) => [4 + 8 * i, 1, 10 + 8 * i, 0])]),
+    ...only(Object.entries({ 가: [[0, 0], [4, 4]], 나: [[3, 0], [2, 4]], 다: [[3, 0], [1, 4]], 라: [[3, 0], [3, 2], [1, 2], [1, 4]] }).filter(([, cut]) => !turned(cut)).map(([name]) => name)),
+    // 한가운데에서 나가는 선 6개 중 2개로 자른다.
+    sum(range(0, 5).map((a) => count(a + 1, 5, (b) => b - a === 3))),
+    (14 + 12 + 10) / 2,
+    ...only(Object.entries({ 가: [...row(0, 0, 1), ...row(1, 0, 1)], 나: row(0, 0, 2), 다: [[0, 0], ...row(1, 0, 1)] })
+      .filter(([, piece]) => piece.length * 4 === 12 && tiles([...row(0, 0, 1), ...row(1, 0, 1), ...row(2, 0, 3), ...row(3, 0, 3)], piece)).map(([name]) => name)),
+    halves([...row(0, 0, 3), ...row(1, 1, 4)]),
+    parallelograms([...frame(3), ...range(0, 2).flatMap((x) => [[x, 1, x + 1, 0], [x, 0, x + 1, 1]])]),
   ],
 };
 
