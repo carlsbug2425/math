@@ -33,9 +33,9 @@ const hidden = (pattern, text) => {
 const pairs = (left, right, pattern) => left.flatMap((a) => right.filter((b) => hidden(pattern, `${a} ${b} ${a + b}`)).map((b) => [a, b]));
 const digits = (n) => sum([...String(n)].map(Number));
 
+const choose = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b]));
 // 선분 [x1, y1, x2, y2]로 된 그림에서 평행한 두 쌍의 선분으로 둘러싸인 평행사변형을 센다.
 const parallelograms = (lines) => {
-  const choose = (list) => list.flatMap((a, i) => list.slice(i + 1).map((b) => [a, b]));
   const cross = (a, b) => (a[2] - a[0]) * (b[3] - b[1]) - (a[3] - a[1]) * (b[2] - b[0]);
   const meet = (a, b) => {
     const gap = [a[0], a[1], b[0], b[1]];
@@ -70,6 +70,22 @@ const tiles = (cells, piece) => cells.length === 0 || poses(piece).some((pose) =
 }));
 // 한 변이 4인 정사각형을 자른 선을 반 바퀴 돌려도 그대로이면 두 조각이 합동이다.
 const turned = (cut) => String(cut) === String(cut.map(([x, y]) => [4 - x, 4 - y]).reverse());
+
+// 점 4개로 된 사각형을 두 대각선으로 센다. 한가운데가 같으면 평행사변형, 길이도 같으면 직사각형, 수직이면 정사각형이다.
+const quads = (points, fits) => choose(choose(points)).filter(([[a, b], [c, d]]) => {
+  const [p, q] = [[b[0] - a[0], b[1] - a[1]], [d[0] - c[0], d[1] - c[1]]];
+  return a[0] + b[0] === c[0] + d[0] && a[1] + b[1] === c[1] + d[1] && p[0] * q[1] !== p[1] * q[0] && fits(p, q);
+}).length;
+const sameLength = (p, q) => p[0] ** 2 + p[1] ** 2 === q[0] ** 2 + q[1] ** 2;
+const board = range(0, 2).flatMap((y) => row(y, 0, 2));
+// 점을 이은 글자가 세로나 가로로 접어 겹치는지 본다. 선분의 양 끝은 순서가 없다.
+const folds = (lines) => {
+  const shape = (flip) => lines.map(([a, b]) => [flip(a), flip(b)].map(String).sort().join(" ")).sort().join("/");
+  return [([x, y]) => [2 - x, y], ([x, y]) => [x, 2 - y]].some((flip) => shape(flip) === shape((c) => c));
+};
+// 켜진 자리: 위, 왼쪽 위, 오른쪽 위, 가운데, 왼쪽 아래, 오른쪽 아래, 아래
+const LED = { 0: "1110111", 1: "0010010", 2: "1011101", 3: "1011011", 4: "0111010", 5: "1101011", 6: "1101111", 7: "1010010", 8: "1111111", 9: "1111011" };
+const mirror = (n) => Object.keys(LED).find((k) => LED[k] === [0, 2, 1, 3, 5, 4, 6].map((i) => LED[n][i]).join(""));
 
 // 데이터와 따로 계산한 답
 const ANSWERS = {
@@ -186,6 +202,23 @@ const ANSWERS = {
       .filter(([, piece]) => piece.length * 4 === 12 && tiles([...row(0, 0, 1), ...row(1, 0, 1), ...row(2, 0, 3), ...row(3, 0, 3)], piece)).map(([name]) => name)),
     halves([...row(0, 0, 3), ...row(1, 1, 4)]),
     parallelograms([...frame(3), ...range(0, 2).flatMap((x) => [[x, 1, x + 1, 0], [x, 0, x + 1, 1]])]),
+  ],
+  "5-leap-11": [
+    quads(board, (p, q) => sameLength(p, q) && p[0] * q[0] + p[1] * q[1] === 0),
+    Object.values({
+      E: [[[0, 0], [2, 0]], [[0, 0], [0, 2]], [[0, 1], [1, 1]], [[0, 2], [2, 2]]], H: [[[0, 0], [0, 2]], [[2, 0], [2, 2]], [[0, 1], [2, 1]]],
+      N: [[[0, 0], [0, 2]], [[0, 0], [2, 2]], [[2, 0], [2, 2]]], T: [[[0, 0], [2, 0]], [[1, 0], [1, 2]]], Z: [[[0, 0], [2, 0]], [[2, 0], [0, 2]], [[0, 2], [2, 2]]],
+      M: [[[0, 0], [0, 2]], [[0, 0], [1, 1]], [[1, 1], [2, 0]], [[2, 0], [2, 2]]], F: [[[0, 0], [2, 0]], [[0, 0], [0, 2]], [[0, 1], [1, 1]]],
+    }).filter(folds).length,
+    quads([...row(0, 1, 3), ...row(1, 0, 4)], () => true),
+    choose(row(0, 0, 2)).length * choose(row(1, 0, 2)).length,
+    ...[[[-3, -2], [-3, -1], [-2, -1], [-1, -1], [-1, 0]]].flatMap((half) => only(Object.entries({ 가: ([x, y]) => [-1 - x, y], 나: ([x, y]) => [x + 3, y], 다: ([x, y]) => [-1 - x, -1 - y] })
+      .filter(([, move]) => [[...half, ...half.map(move)]].every((all) => String(all.map(([x, y]) => [-1 - x, -1 - y]).sort()) === String([...all].sort()))).map(([name]) => name))),
+    // 이웃한 칸이 없는 변을 센다.
+    ...[[...row(0, -1, 0), ...row(1, -2, 1), ...row(2, -3, 2), ...row(3, -1, 0)].map(String)].map((cells) => sum(cells.map((c) => c.split(",").map(Number))
+      .map(([x, y]) => [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]].filter((next) => !cells.includes(String(next))).length))),
+    quads(board, sameLength),
+    Number([..."528"].reverse().map(mirror).join("")),
   ],
 };
 
